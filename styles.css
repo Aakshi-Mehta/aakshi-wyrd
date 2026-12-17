@@ -420,25 +420,186 @@ h1 {
   font-size: 12px;
 }
 
-.section-placeholder--overview {
+.overview-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-4);
-  padding: var(--space-4);
-  background: transparent;
 }
 
-.placeholder-card {
-  min-height: 102px;
+.summary-card {
+  min-height: 154px;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-5);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: 0 4px 16px rgba(40, 37, 31, 0.035);
+}
+
+.summary-card-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.summary-indicator {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: rotate(45deg);
+}
+
+.summary-card--today .summary-indicator {
+  background: var(--ink-soft);
+}
+
+.summary-card--blocked .summary-indicator {
+  background: var(--overdue);
+}
+
+.summary-label {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.summary-count {
+  margin-top: var(--space-4);
+  font: 400 42px/1 var(--serif);
+  letter-spacing: -0.03em;
+}
+
+.summary-card p {
+  margin: auto 0 0;
+  padding-top: var(--space-4);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.attention-list {
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.attention-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-6);
+  padding: var(--space-5) var(--space-5) var(--space-5) var(--space-6);
+  border-bottom: 1px solid var(--rule);
+}
+
+.attention-item:last-child {
+  border-bottom: 0;
+}
+
+.attention-item::before {
+  content: "";
+  position: absolute;
+  inset: var(--space-5) auto var(--space-5) 0;
+  width: 3px;
+  border-radius: 999px;
+  background: var(--rule-strong);
+}
+
+.attention-item--overdue::before {
+  background: var(--overdue);
+}
+
+.attention-item--blocked::before {
+  background: var(--accent);
+}
+
+.attention-item--urgent {
+  background: color-mix(in srgb, var(--overdue) 4%, var(--surface));
+}
+
+.attention-item-main {
+  min-width: 0;
+}
+
+.attention-group {
+  display: block;
+  margin-bottom: var(--space-2);
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.attention-item--overdue .attention-group {
+  color: var(--overdue);
+}
+
+.attention-item--blocked .attention-group {
+  color: var(--accent);
+}
+
+.attention-item h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.attention-item-main p {
+  margin: var(--space-1) 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.attention-item-meta {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  align-items: center;
+  justify-content: end;
+  gap: var(--space-3) var(--space-5);
+  min-width: 210px;
+  text-align: right;
+}
+
+.attention-item-meta .status,
+.attention-item-meta .priority {
+  justify-self: end;
+}
+
+.attention-due,
+.attention-owners {
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.attention-due {
+  font-family: var(--serif);
+  font-size: 13px;
+  font-style: italic;
+}
+
+.attention-due.is-overdue {
+  color: var(--overdue);
+  font-weight: 500;
+}
+
+.attention-empty {
+  min-height: 112px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px dashed var(--rule-strong);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  padding: var(--space-6);
   color: var(--muted);
-  font-size: 11px;
-  letter-spacing: 0.02em;
+  font-size: 12px;
 }
 
 .section-placeholder--list {
@@ -728,8 +889,29 @@ h1 {
     margin-bottom: var(--space-10);
   }
 
-  .section-placeholder--overview {
+  .overview-grid {
     grid-template-columns: 1fr;
+  }
+
+  .summary-card {
+    min-height: 132px;
+  }
+
+  .attention-item {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+
+  .attention-item-meta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: start;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .attention-item-meta .status,
+  .attention-item-meta .priority {
+    justify-self: start;
   }
 
   .table-shell {

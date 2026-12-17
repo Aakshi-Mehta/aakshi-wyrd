@@ -111,18 +111,33 @@
               <p class="section-kicker">Foundation</p>
               <h2 id="overview-heading">Work Overview</h2>
             </div>
-            <span class="section-status">Reserved</span>
+            <span class="section-status">Live data</span>
           </div>
-          <div class="section-placeholder section-placeholder--overview" aria-label="Work overview content placeholder">
-            <div class="placeholder-card">
-              <span>Overview area</span>
-            </div>
-            <div class="placeholder-card">
-              <span>Overview area</span>
-            </div>
-            <div class="placeholder-card">
-              <span>Overview area</span>
-            </div>
+          <div class="overview-grid" id="overview-grid" aria-label="Work overview">
+            <article class="summary-card summary-card--overdue">
+              <div class="summary-card-top">
+                <span class="summary-indicator" aria-hidden="true"></span>
+                <span class="summary-label">Overdue</span>
+              </div>
+              <strong class="summary-count" id="overdue-count">0</strong>
+              <p>Unfinished jobs before the reference date</p>
+            </article>
+            <article class="summary-card summary-card--today">
+              <div class="summary-card-top">
+                <span class="summary-indicator" aria-hidden="true"></span>
+                <span class="summary-label">Due Today</span>
+              </div>
+              <strong class="summary-count" id="due-today-count">0</strong>
+              <p>Unfinished jobs due on the reference date</p>
+            </article>
+            <article class="summary-card summary-card--blocked">
+              <div class="summary-card-top">
+                <span class="summary-indicator" aria-hidden="true"></span>
+                <span class="summary-label">Blocked</span>
+              </div>
+              <strong class="summary-count" id="blocked-count">0</strong>
+              <p>Jobs currently blocked in the workflow</p>
+            </article>
           </div>
         </section>
 
@@ -132,11 +147,9 @@
               <p class="section-kicker">Priority</p>
               <h2 id="attention-heading">Needs Attention</h2>
             </div>
-            <span class="section-status">Reserved</span>
+            <span class="section-status">Live queue</span>
           </div>
-          <div class="section-placeholder section-placeholder--list" aria-label="Needs attention content placeholder">
-            <span>Priority work will be placed here.</span>
-          </div>
+          <div class="attention-list" id="attention-list" aria-label="Needs attention queue"></div>
         </section>
 
         <section class="dashboard-section" aria-labelledby="blocked-heading">
