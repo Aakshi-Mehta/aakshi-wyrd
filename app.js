@@ -89,6 +89,28 @@ function prioritySortValue(item) {
   return PRIORITY_RANK[item.priority] ?? 4;
 }
 
+function workflowSortValue(item, today) {
+  const overdue = isValidIsoDate(item.due) && isValidIsoDate(today) && item.due < today;
+  return {
+    overdue: overdue ? 0 : 1,
+    due: dueSortValue(item),
+    priority: prioritySortValue(item),
+    title: safeText(item.title),
+  };
+}
+
+function sortWorkflowItems(items, today) {
+  return [...items].sort((a, b) => {
+    const aValue = workflowSortValue(a, today);
+    const bValue = workflowSortValue(b, today);
+    if (aValue.overdue !== bValue.overdue) return aValue.overdue - bValue.overdue;
+    const dueDifference = aValue.due.localeCompare(bValue.due);
+    if (dueDifference !== 0) return dueDifference;
+    if (aValue.priority !== bValue.priority) return aValue.priority - bValue.priority;
+    return aValue.title.localeCompare(bValue.title);
+  });
+}
+
 function buildAttentionQueue(items, today) {
   const seen = new Set();
   return items
@@ -165,6 +187,44 @@ function renderAttentionQueue(items, today) {
   }).join("");
 }
 
+function renderWorkflowSection(items, today, status, containerId, countId) {
+  const matchingItems = sortWorkflowItems(
+    items.filter((item) => item.status === status),
+    today
+  );
+  const container = document.getElementById(containerId);
+  const countLabel = document.getElementById(countId);
+  countLabel.textContent = `${matchingItems.length} ${matchingItems.length === 1 ? "job" : "jobs"}`;
+
+  if (matchingItems.length === 0) {
+    container.innerHTML = '<div class="workflow-empty">No jobs in this section.</div>';
+    return;
+  }
+
+  container.innerHTML = matchingItems.map((item) => {
+    const overdue = isValidIsoDate(item.due) && isValidIsoDate(today) && item.due < today;
+    const priority = safeText(item.priority);
+    const priorityClass = PRIORITY_RANK[item.priority] === undefined ? "unknown" : item.priority;
+    const clientBrand = [safeText(item.client), safeText(item.brand)].join(" · ");
+
+    return `
+      <article class="workflow-item ${overdue ? "workflow-item--overdue" : ""}" data-job-id="${escapeHtml(safeText(item.id))}">
+        <div class="workflow-item-main">
+          <div class="workflow-item-heading">
+            <h3>${escapeHtml(safeText(item.title))}</h3>
+            ${status === "blocked" ? '<span class="workflow-status">Blocked</span>' : ""}
+          </div>
+          <p>${escapeHtml(clientBrand)}</p>
+        </div>
+        <div class="workflow-item-meta">
+          <span class="priority ${priorityClass}">${escapeHtml(priority)}</span>
+          <span class="workflow-due ${overdue ? "is-overdue" : ""}">${escapeHtml(formatDue(item.due))}</span>
+          <span class="workflow-owners">${escapeHtml(ownersText(item.owners))}</span>
+        </div>
+      </article>`;
+  }).join("");
+}
+
 async function main() {
   const res = await fetch("data/work-items.json");
   const { today, items } = await res.json();
@@ -180,6 +240,8 @@ async function main() {
     .join("");
   renderOverview(safeItems, today);
   renderAttentionQueue(safeItems, today);
+  renderWorkflowSection(safeItems, today, "blocked", "blocked-list", "blocked-count-label");
+  renderWorkflowSection(safeItems, today, "in_progress", "in-progress-list", "in-progress-count-label");
   document.getElementById("rows").innerHTML = safeItems.map((item) => renderRow(item, today)).join("");
 }
 

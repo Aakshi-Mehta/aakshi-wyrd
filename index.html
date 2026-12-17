@@ -158,11 +158,9 @@
               <p class="section-kicker">Workflow</p>
               <h2 id="blocked-heading">Blocked Work</h2>
             </div>
-            <span class="section-status">Reserved</span>
+            <span class="section-status" id="blocked-count-label">0 jobs</span>
           </div>
-          <div class="section-placeholder section-placeholder--list" aria-label="Blocked work content placeholder">
-            <span>Blocked work will be placed here.</span>
-          </div>
+          <div class="workflow-list" id="blocked-list" aria-label="Blocked work"></div>
         </section>
 
         <section class="dashboard-section" aria-labelledby="progress-heading">
@@ -171,11 +169,9 @@
               <p class="section-kicker">Workflow</p>
               <h2 id="progress-heading">In Progress</h2>
             </div>
-            <span class="section-status">Reserved</span>
+            <span class="section-status" id="in-progress-count-label">0 jobs</span>
           </div>
-          <div class="section-placeholder section-placeholder--list" aria-label="In progress content placeholder">
-            <span>Active work will be placed here.</span>
-          </div>
+          <div class="workflow-list" id="in-progress-list" aria-label="In progress work"></div>
         </section>
 
         <section class="dashboard-section dashboard-section--all" aria-labelledby="all-work-heading">

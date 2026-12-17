@@ -602,6 +602,118 @@ h1 {
   font-size: 12px;
 }
 
+.workflow-list {
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.workflow-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-6);
+  padding: var(--space-4) var(--space-5) var(--space-4) var(--space-6);
+  border-bottom: 1px solid var(--rule);
+}
+
+.workflow-item:last-child {
+  border-bottom: 0;
+}
+
+.workflow-item::before {
+  content: "";
+  position: absolute;
+  inset: var(--space-4) auto var(--space-4) 0;
+  width: 3px;
+  border-radius: 999px;
+  background: var(--rule-strong);
+}
+
+.workflow-item--overdue::before {
+  background: var(--overdue);
+}
+
+.workflow-item-main {
+  min-width: 0;
+}
+
+.workflow-item-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.workflow-item h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.workflow-item-main p {
+  margin: var(--space-1) 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.workflow-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 0 var(--space-2);
+  border: 1px solid color-mix(in srgb, var(--overdue) 35%, var(--rule));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--overdue) 8%, var(--surface));
+  color: var(--overdue);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.workflow-item-meta {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  align-items: center;
+  justify-content: end;
+  gap: var(--space-5);
+  min-width: 260px;
+  text-align: right;
+}
+
+.workflow-due,
+.workflow-owners {
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.workflow-due {
+  font-family: var(--serif);
+  font-size: 13px;
+  font-style: italic;
+}
+
+.workflow-due.is-overdue {
+  color: var(--overdue);
+  font-weight: 500;
+}
+
+.workflow-empty {
+  min-height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  color: var(--muted);
+  font-size: 12px;
+}
+
 .section-placeholder--list {
   min-height: 112px;
   padding: var(--space-6);
@@ -912,6 +1024,18 @@ h1 {
   .attention-item-meta .status,
   .attention-item-meta .priority {
     justify-self: start;
+  }
+
+  .workflow-item {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+
+  .workflow-item-meta {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    justify-content: start;
+    min-width: 0;
+    text-align: left;
   }
 
   .table-shell {
