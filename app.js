@@ -205,6 +205,92 @@ function clearAllWorkFilters() {
   renderAllWork(ALL_WORK_STATE.today);
 }
 
+function applyClientFilter(client) {
+  ALL_WORK_STATE.client = client;
+  document.getElementById("client-filter").value = client;
+  renderAllWork(ALL_WORK_STATE.today);
+  document.getElementById("all-work-heading").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function renderClientWorkload(items, today) {
+  const container = document.getElementById("client-workload-grid");
+  const countLabel = document.getElementById("client-workload-count");
+  const clientNames = [...new Set(items.map((item) => item.client).filter(Boolean))].sort();
+  const statusKeys = ["done", "in_progress", "todo", "client_review", "blocked"];
+  const statusLabels = {
+    done: "Completed",
+    in_progress: "In progress",
+    todo: "To do",
+    client_review: "Client review",
+    blocked: "Blocked",
+  };
+
+  countLabel.textContent = `${clientNames.length} clients`;
+  container.innerHTML = clientNames.map((client) => {
+    const clientItems = items.filter((item) => item.client === client);
+    const total = clientItems.length;
+    const active = clientItems.filter((item) => item.status !== "done").length;
+    const overdue = clientItems.filter((item) =>
+      item.status !== "done" &&
+      isValidIsoDate(item.due) &&
+      isValidIsoDate(today) &&
+      item.due < today
+    ).length;
+    const blocked = clientItems.filter((item) => item.status === "blocked").length;
+    const completed = clientItems.filter((item) => item.status === "done").length;
+    const statusCounts = Object.fromEntries(statusKeys.map((status) =>
+      [status, clientItems.filter((item) => item.status === status).length]
+    ));
+    const riskClasses = [
+      overdue > 0 ? "client-card--overdue" : "",
+      blocked > 0 ? "client-card--blocked" : "",
+    ].filter(Boolean).join(" ");
+
+    const segments = statusKeys.map((status) => {
+      const count = statusCounts[status];
+      const width = total === 0 ? 0 : (count / total) * 100;
+      return count > 0
+        ? `<span class="workload-segment workload-segment--${status}" style="width:${width}%"
+          title="${escapeHtml(statusLabels[status])}: ${count}" aria-label="${escapeHtml(statusLabels[status])}: ${count}"></span>`
+        : "";
+    }).join("");
+
+    const legend = statusKeys.map((status) => `
+      <li>
+        <span class="legend-dot legend-dot--${status}" aria-hidden="true"></span>
+        <span>${escapeHtml(statusLabels[status])}</span>
+        <strong>${statusCounts[status]}</strong>
+      </li>
+    `).join("");
+
+    return `
+      <button class="client-card ${riskClasses}" type="button" data-client="${escapeHtml(client)}"
+        aria-label="Filter All Work by ${escapeHtml(client)}">
+        <span class="client-card-header">
+          <span>
+            <span class="client-card-name">${escapeHtml(client)}</span>
+            <span class="client-card-total">${total} jobs</span>
+          </span>
+          <span class="client-card-arrow" aria-hidden="true">→</span>
+        </span>
+        <span class="client-card-metrics">
+          <span><strong>${active}</strong> active</span>
+          <span><strong>${overdue}</strong> overdue</span>
+          <span><strong>${blocked}</strong> blocked</span>
+          <span><strong>${completed}</strong> completed</span>
+        </span>
+        <span class="workload-bar" aria-label="Status distribution for ${escapeHtml(client)}">${segments}</span>
+        <span class="workload-legend" aria-label="Status legend">
+          ${legend}
+        </span>
+      </button>`;
+  }).join("");
+
+  container.querySelectorAll(".client-card").forEach((card) => {
+    card.addEventListener("click", () => applyClientFilter(card.dataset.client));
+  });
+}
+
 function bindAllWorkControls(today) {
   ALL_WORK_STATE.today = today;
   document.getElementById("work-search").addEventListener("input", (event) => {
@@ -423,6 +509,7 @@ async function main() {
   renderAttentionQueue(safeItems, today);
   renderWorkflowSection(safeItems, today, "blocked", "blocked-list", "blocked-count-label");
   renderWorkflowSection(safeItems, today, "in_progress", "in-progress-list", "in-progress-count-label");
+  renderClientWorkload(safeItems, today);
   populateAllWorkFilters(safeItems);
   bindAllWorkControls(today);
   renderAllWork(today);
