@@ -281,6 +281,37 @@ function bindNavigation() {
   });
   const initialTarget = location.hash.slice(1);
   if (document.getElementById(initialTarget)) setActiveNavigation(initialTarget);
+
+  let scrollFrame;
+  const syncActiveNavigation = () => {
+    cancelAnimationFrame(scrollFrame);
+    scrollFrame = requestAnimationFrame(() => {
+      const anchorLine = window.scrollY + Math.min(window.innerHeight * 0.32, 240);
+      const targets = [...new Set(
+        [...document.querySelectorAll("[data-nav-target]")]
+          .map((link) => link.dataset.navTarget)
+      )]
+        .map((targetId) => {
+          const target = document.getElementById(targetId);
+          return target
+            ? { targetId, pageTop: target.getBoundingClientRect().top + window.scrollY }
+            : null;
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.pageTop - b.pageTop);
+      let activeTarget = targets[0]?.targetId || "overview-heading";
+
+      targets.forEach(({ targetId, pageTop }) => {
+        if (pageTop <= anchorLine) activeTarget = targetId;
+      });
+
+      setActiveNavigation(activeTarget);
+    });
+  };
+
+  window.addEventListener("scroll", syncActiveNavigation, { passive: true });
+  window.addEventListener("resize", syncActiveNavigation);
+  syncActiveNavigation();
 }
 
 function renderTeam(people, items) {
@@ -514,20 +545,25 @@ function renderAttentionQueue(items, today) {
   container.innerHTML = queue.map(({ item, group }) => {
     const overdue = group === "overdue";
     const urgent = item.priority === "urgent";
+    const priorityGroup = group === "priority";
     const classNames = [
       "attention-item",
       overdue ? "attention-item--overdue" : "",
       urgent ? "attention-item--urgent" : "",
       group === "blocked" ? "attention-item--blocked" : "",
+      priorityGroup ? "attention-item--priority" : "",
     ].filter(Boolean).join(" ");
     const clientBrand = [safeText(item.client), safeText(item.brand)].join(" · ");
     const priority = safeText(item.priority);
     const priorityClass = PRIORITY_RANK[item.priority] === undefined ? "unknown" : item.priority;
+    const attentionLabel = priorityGroup
+      ? item.priority === "urgent" ? "Urgent" : "High priority"
+      : ATTENTION_GROUPS[group].label;
 
     return `
       <article class="${classNames}" data-job-id="${escapeHtml(safeText(item.id))}">
         <div class="attention-item-main">
-          <span class="attention-group">${escapeHtml(ATTENTION_GROUPS[group].label)}</span>
+          <span class="attention-group">${escapeHtml(attentionLabel)}</span>
           <h3>${escapeHtml(safeText(item.title))}</h3>
           <p>${escapeHtml(clientBrand)}</p>
         </div>

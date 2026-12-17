@@ -563,8 +563,20 @@ h1 {
   background: var(--accent);
 }
 
+.attention-item--priority::before {
+  background: var(--ink-soft);
+}
+
 .attention-item--urgent {
   background: color-mix(in srgb, var(--overdue) 4%, var(--surface));
+}
+
+.attention-item--urgent:not(.attention-item--blocked):not(.attention-item--overdue)::before {
+  background: var(--overdue);
+}
+
+.attention-item--blocked.attention-item--urgent::before {
+  background: var(--accent);
 }
 
 .attention-item-main {
@@ -587,6 +599,10 @@ h1 {
 
 .attention-item--blocked .attention-group {
   color: var(--accent);
+}
+
+.attention-item--priority.attention-item--urgent .attention-group {
+  color: var(--overdue);
 }
 
 .attention-item h3 {
@@ -620,15 +636,21 @@ h1 {
 
 .attention-due,
 .attention-owners {
-  color: var(--muted);
-  font-size: 11px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 500;
   white-space: nowrap;
 }
 
 .attention-due {
   font-family: var(--serif);
-  font-size: 13px;
+  font-size: 14px;
   font-style: italic;
+}
+
+.attention-owners {
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }
 
 .attention-due.is-overdue {
@@ -659,7 +681,7 @@ h1 {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-6);
-  padding: var(--space-4) var(--space-5) var(--space-4) var(--space-6);
+  padding: var(--space-5) var(--space-5) var(--space-5) var(--space-6);
   border-bottom: 1px solid var(--rule);
 }
 
@@ -670,7 +692,7 @@ h1 {
 .workflow-item::before {
   content: "";
   position: absolute;
-  inset: var(--space-4) auto var(--space-4) 0;
+  inset: var(--space-5) auto var(--space-5) 0;
   width: 3px;
   border-radius: 999px;
   background: var(--rule-strong);
@@ -732,15 +754,21 @@ h1 {
 
 .workflow-due,
 .workflow-owners {
-  color: var(--muted);
-  font-size: 11px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 500;
   white-space: nowrap;
 }
 
 .workflow-due {
   font-family: var(--serif);
-  font-size: 13px;
+  font-size: 14px;
   font-style: italic;
+}
+
+.workflow-owners {
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }
 
 .workflow-due.is-overdue {
@@ -1192,13 +1220,16 @@ h1 {
 
 .owners {
   color: var(--ink-soft);
-  letter-spacing: 0.02em;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }
 
 .due {
-  color: var(--muted);
+  color: var(--ink-soft);
   font-family: var(--serif);
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 500;
   font-style: italic;
   text-align: right;
 }
