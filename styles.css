@@ -205,6 +205,17 @@ svg {
   opacity: 1;
 }
 
+.nav-link:focus-visible,
+.sort-button:focus-visible,
+.clear-filters:focus-visible,
+.work-empty button:focus-visible,
+.client-card:focus-visible,
+.search-field:focus-within,
+.filter-field select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
 .nav-section--clients .nav-link {
   min-height: 32px;
   padding-top: 5px;
@@ -860,6 +871,64 @@ h1 {
   border-radius: 2px;
 }
 
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.team-card {
+  padding: var(--space-5);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: 0 4px 16px rgba(40, 37, 31, 0.035);
+}
+
+.team-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.team-avatar {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--rule-strong);
+  border-radius: 50%;
+  background: var(--surface-soft);
+  color: var(--ink-soft);
+  font: 500 11px var(--mono);
+}
+
+.team-count {
+  color: var(--muted);
+  font-size: 10px;
+  text-align: right;
+}
+
+.team-count strong {
+  display: block;
+  color: var(--ink);
+  font: 500 18px/1 var(--sans);
+}
+
+.team-card h3 {
+  margin: 0;
+  font: 400 18px/1.25 var(--serif);
+}
+
+.team-card p {
+  margin: var(--space-1) 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
 .section-placeholder--list {
   min-height: 112px;
   padding: var(--space-6);
@@ -1262,6 +1331,10 @@ h1 {
     grid-template-columns: 1fr;
   }
 
+  .team-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .all-work-controls {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1412,6 +1485,10 @@ h1 {
 
   .client-card-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .team-grid {
+    grid-template-columns: 1fr;
   }
 
   .search-field {

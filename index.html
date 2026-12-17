@@ -20,19 +20,19 @@
       <nav aria-label="Primary navigation">
         <div class="nav-section">
           <p class="nav-label">Workspace</p>
-          <a class="nav-link" href="#">
+          <a class="nav-link is-active" href="#overview-heading" data-nav-target="overview-heading" aria-current="page">
             <svg aria-hidden="true" viewBox="0 0 24 24">
               <path d="M4 13h6V4H4v9Zm0 7h6v-4H4v4Zm10 0h6v-9h-6v9Zm0-16v4h6V4h-6Z"/>
             </svg>
             <span>Overview</span>
           </a>
-          <a class="nav-link is-active" href="#" aria-current="page">
+          <a class="nav-link" href="#all-work-heading" data-nav-target="all-work-heading">
             <svg aria-hidden="true" viewBox="0 0 24 24">
               <path d="M5 4h14v16H5V4Zm3 4h8M8 12h8M8 16h5"/>
             </svg>
             <span>All Work</span>
           </a>
-          <a class="nav-link" href="#">
+          <a class="nav-link" href="#attention-heading" data-nav-target="attention-heading">
             <svg aria-hidden="true" viewBox="0 0 24 24">
               <path d="M12 3v18M3 12h18"/>
               <circle cx="12" cy="12" r="8"/>
@@ -43,12 +43,15 @@
 
         <div class="nav-section nav-section--clients">
           <p class="nav-label">Clients</p>
+          <a class="nav-link" href="#client-workload-heading" data-nav-target="client-workload-heading">
+            <span>Client Workload</span>
+          </a>
           <div id="client-links"></div>
         </div>
 
         <div class="nav-section nav-section--team">
           <p class="nav-label">Team</p>
-          <a class="nav-link" href="#">
+          <a class="nav-link" href="#team-heading" data-nav-target="team-heading">
             <svg aria-hidden="true" viewBox="0 0 24 24">
               <circle cx="9" cy="8" r="3"/>
               <circle cx="17" cy="9" r="2"/>
@@ -91,7 +94,9 @@
                 <path d="m16 16 5 5"/>
               </svg>
               <span class="sr-only">Search work</span>
-              <input type="search" id="work-search" placeholder="Search work" aria-label="Search work">
+              <input type="search" id="work-search" placeholder="Search work" aria-label="Search work"
+                aria-controls="rows" aria-describedby="search-instructions">
+              <span id="search-instructions" class="sr-only">Type to filter All Work. Press Enter to go to the first matching job.</span>
             </label>
 
             <button class="theme-toggle" type="button" aria-label="Theme toggle placeholder" disabled>
@@ -183,6 +188,17 @@
             <span class="section-status" id="client-workload-count">Loading…</span>
           </div>
           <div class="client-workload-grid" id="client-workload-grid" aria-label="Client workload overview"></div>
+        </section>
+
+        <section class="dashboard-section" aria-labelledby="team-heading">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">People</p>
+              <h2 id="team-heading">Team</h2>
+            </div>
+            <span class="section-status" id="team-count">Loading…</span>
+          </div>
+          <div class="team-grid" id="team-grid" aria-label="Team workload"></div>
         </section>
 
         <section class="dashboard-section dashboard-section--all" aria-labelledby="all-work-heading">

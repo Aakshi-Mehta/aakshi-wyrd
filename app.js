@@ -70,7 +70,7 @@ function renderRow(item, today) {
   const priority = safeText(item.priority);
   const priorityClass = PRIORITY_RANK[item.priority] === undefined ? "unknown" : item.priority;
   return `
-    <tr class="${done ? "is-done" : ""}">
+    <tr class="${done ? "is-done" : ""}" tabindex="-1" data-job-id="${escapeHtml(safeText(item.id))}">
       <td class="title" data-label="Job / Title">
         <span class="job-id">${escapeHtml(safeText(item.id))}</span>
         ${escapeHtml(safeText(item.title))}
@@ -209,7 +209,64 @@ function applyClientFilter(client) {
   ALL_WORK_STATE.client = client;
   document.getElementById("client-filter").value = client;
   renderAllWork(ALL_WORK_STATE.today);
-  document.getElementById("all-work-heading").scrollIntoView({ behavior: "smooth", block: "start" });
+  setActiveNavigation("all-work-heading");
+  scrollToSection("all-work-heading");
+}
+
+function scrollToSection(targetId) {
+  const target = document.getElementById(targetId);
+  if (!target) return;
+  target.tabIndex = -1;
+  target.scrollIntoView({ behavior: "smooth", block: "start" });
+  target.focus({ preventScroll: true });
+}
+
+function setActiveNavigation(targetId) {
+  document.querySelectorAll("[data-nav-target]").forEach((link) => {
+    const active = link.dataset.navTarget === targetId;
+    link.classList.toggle("is-active", active);
+    if (active) {
+      link.setAttribute("aria-current", "page");
+    } else {
+      link.removeAttribute("aria-current");
+    }
+  });
+}
+
+function bindNavigation() {
+  document.querySelectorAll("[data-nav-target]").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      const targetId = link.dataset.navTarget;
+      setActiveNavigation(targetId);
+      scrollToSection(targetId);
+      history.replaceState(null, "", `#${targetId}`);
+    });
+  });
+  const initialTarget = location.hash.slice(1);
+  if (document.getElementById(initialTarget)) setActiveNavigation(initialTarget);
+}
+
+function renderTeam(people, items) {
+  const container = document.getElementById("team-grid");
+  const countLabel = document.getElementById("team-count");
+  const team = Array.isArray(people) ? people : [];
+
+  countLabel.textContent = `${team.length} members`;
+  container.innerHTML = team.map((person) => {
+    const assignedCount = items.filter((item) =>
+      Array.isArray(item.owners) && item.owners.includes(person.initials)
+    ).length;
+    return `
+      <article class="team-card">
+        <div class="team-card-top">
+          <span class="team-avatar" aria-hidden="true">${escapeHtml(safeText(person.initials))}</span>
+          <span class="team-count"><strong>${assignedCount}</strong> assigned jobs</span>
+        </div>
+        <h3>${escapeHtml(safeText(person.name))}</h3>
+        <p>${escapeHtml(safeText(person.role))}</p>
+      </article>`;
+  }).join("");
 }
 
 function renderClientWorkload(items, today) {
@@ -296,6 +353,14 @@ function bindAllWorkControls(today) {
   document.getElementById("work-search").addEventListener("input", (event) => {
     ALL_WORK_STATE.search = event.target.value;
     renderAllWork(today);
+  });
+  document.getElementById("work-search").addEventListener("keydown", (event) => {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    renderAllWork(today);
+    scrollToSection("all-work-heading");
+    const firstRow = document.querySelector("#rows tr");
+    if (firstRow) firstRow.focus({ preventScroll: true });
   });
   document.getElementById("status-filter").addEventListener("change", (event) => {
     ALL_WORK_STATE.status = event.target.value;
@@ -503,15 +568,25 @@ async function main() {
   document.getElementById("subtitle").textContent = `${safeItems.length} items across ${clients.length} clients`;
   document.getElementById("reference-date").textContent = `Reference date · ${formatReferenceDate(today)}`;
   document.getElementById("client-links").innerHTML = clients
-    .map((client) => `<a class="nav-link" href="#"><span>${escapeHtml(client)}</span></a>`)
+    .map((client) => `<a class="nav-link client-nav-link" href="#all-work-heading" data-client="${escapeHtml(client)}"><span>${escapeHtml(client)}</span></a>`)
     .join("");
+  document.querySelectorAll(".client-nav-link").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      applyClientFilter(link.dataset.client);
+      setActiveNavigation("all-work-heading");
+      history.replaceState(null, "", "#all-work-heading");
+    });
+  });
   renderOverview(safeItems, today);
   renderAttentionQueue(safeItems, today);
   renderWorkflowSection(safeItems, today, "blocked", "blocked-list", "blocked-count-label");
   renderWorkflowSection(safeItems, today, "in_progress", "in-progress-list", "in-progress-count-label");
   renderClientWorkload(safeItems, today);
+  renderTeam(people, safeItems);
   populateAllWorkFilters(safeItems);
   bindAllWorkControls(today);
+  bindNavigation();
   renderAllWork(today);
 }
 
