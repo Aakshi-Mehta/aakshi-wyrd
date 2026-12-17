@@ -16,6 +16,11 @@ function formatDue(iso) {
   return `${MONTHS[month - 1]} ${day}`;
 }
 
+function formatReferenceDate(iso) {
+  const [year, month, day] = iso.split("-").map(Number);
+  return `${day} ${MONTHS[month - 1]} ${year}`;
+}
+
 function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
@@ -25,15 +30,15 @@ function renderRow(item, today) {
   const overdue = !done && item.due < today;
   return `
     <tr class="${done ? "is-done" : ""}">
-      <td class="id">${escapeHtml(item.id)}</td>
-      <td class="title">${escapeHtml(item.title)}</td>
-      <td class="client">${escapeHtml(item.client)}</td>
-      <td class="brand-cell">${escapeHtml(item.brand)}</td>
-      <td class="type">${escapeHtml(item.type)}</td>
-      <td><span class="status ${item.status === "todo" ? "todo" : done ? "done" : ""}">${STATUS_LABELS[item.status]}</span></td>
-      <td><span class="priority ${item.priority}">${escapeHtml(item.priority)}</span></td>
-      <td class="owners">${item.owners.map(escapeHtml).join(" · ")}</td>
-      <td class="due ${overdue ? "is-overdue" : ""}">${formatDue(item.due)}</td>
+      <td class="id" data-label="ID">${escapeHtml(item.id)}</td>
+      <td class="title" data-label="Title">${escapeHtml(item.title)}</td>
+      <td class="client" data-label="Client">${escapeHtml(item.client)}</td>
+      <td class="brand-cell" data-label="Brand">${escapeHtml(item.brand)}</td>
+      <td class="type" data-label="Type">${escapeHtml(item.type)}</td>
+      <td data-label="Status"><span class="status ${item.status === "todo" ? "todo" : done ? "done" : ""}">${STATUS_LABELS[item.status]}</span></td>
+      <td data-label="Priority"><span class="priority ${item.priority}">${escapeHtml(item.priority)}</span></td>
+      <td class="owners" data-label="Owners">${item.owners.map(escapeHtml).join(" · ")}</td>
+      <td class="due ${overdue ? "is-overdue" : ""}" data-label="Due">${formatDue(item.due)}</td>
     </tr>`;
 }
 
@@ -43,8 +48,9 @@ async function main() {
 
   const clients = [...new Set(items.map((i) => i.client))];
   document.getElementById("subtitle").textContent = `${items.length} items across ${clients.length} clients`;
+  document.getElementById("reference-date").textContent = `Reference date · ${formatReferenceDate(today)}`;
   document.getElementById("client-links").innerHTML = clients
-    .map((c) => `<a class="nav-link" href="#">${escapeHtml(c)}</a>`)
+    .map((c) => `<a class="nav-link" href="#"><span>${escapeHtml(c)}</span></a>`)
     .join("");
   document.getElementById("rows").innerHTML = items.map((item) => renderRow(item, today)).join("");
 }

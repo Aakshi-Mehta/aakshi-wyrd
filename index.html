@@ -6,52 +6,196 @@
   <title>All work · Workspace</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <aside class="sidebar">
-    <div class="brand">Workspace</div>
-    <nav>
-      <p class="nav-label">Production</p>
-      <a class="nav-link is-active" href="#">All work</a>
-      <a class="nav-link" href="#">Shoots</a>
-      <a class="nav-link" href="#">Post</a>
-      <a class="nav-link" href="#">Deliveries</a>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand" aria-label="Wyrd">
+        <span class="brand-mark" aria-hidden="true">W</span>
+        <span>Wyrd</span>
+      </div>
 
-      <p class="nav-label">Clients</p>
-      <div id="client-links"></div>
+      <nav aria-label="Primary navigation">
+        <div class="nav-section">
+          <p class="nav-label">Workspace</p>
+          <a class="nav-link" href="#">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M4 13h6V4H4v9Zm0 7h6v-4H4v4Zm10 0h6v-9h-6v9Zm0-16v4h6V4h-6Z"/>
+            </svg>
+            <span>Overview</span>
+          </a>
+          <a class="nav-link is-active" href="#" aria-current="page">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M5 4h14v16H5V4Zm3 4h8M8 12h8M8 16h5"/>
+            </svg>
+            <span>All Work</span>
+          </a>
+          <a class="nav-link" href="#">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M12 3v18M3 12h18"/>
+              <circle cx="12" cy="12" r="8"/>
+            </svg>
+            <span>Attention Required</span>
+          </a>
+        </div>
 
-      <p class="nav-label">Internal</p>
-      <a class="nav-link" href="#">Admin</a>
-      <a class="nav-link" href="#">Hiring</a>
-    </nav>
-  </aside>
+        <div class="nav-section nav-section--clients">
+          <p class="nav-label">Clients</p>
+          <div id="client-links"></div>
+        </div>
 
-  <main class="main">
-    <header class="page-head">
-      <p class="eyebrow">Production</p>
-      <h1>All work</h1>
-      <p class="subtitle" id="subtitle"></p>
-    </header>
+        <div class="nav-section nav-section--team">
+          <p class="nav-label">Team</p>
+          <a class="nav-link" href="#">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <circle cx="9" cy="8" r="3"/>
+              <circle cx="17" cy="9" r="2"/>
+              <path d="M3 20c0-4 2-7 6-7s6 3 6 7M15 14c3 0 5 2 5 5"/>
+            </svg>
+            <span>Team</span>
+          </a>
+        </div>
+      </nav>
 
-    <table class="work-table">
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Title</th>
-          <th>Client</th>
-          <th>Brand</th>
-          <th>Type</th>
-          <th>Status</th>
-          <th>Priority</th>
-          <th>Owners</th>
-          <th>Due</th>
-        </tr>
-      </thead>
-      <tbody id="rows"></tbody>
-    </table>
-  </main>
+      <div class="sidebar-footer">
+        <span class="sidebar-footer-dot" aria-hidden="true"></span>
+        <span>Wyrd Operations</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="page-head">
+        <div class="breadcrumb" aria-label="Breadcrumb">
+          <span>Workspace</span>
+          <span aria-hidden="true">/</span>
+          <strong>All Work</strong>
+        </div>
+
+        <div class="page-head-row">
+          <div>
+            <p class="eyebrow">Production command center</p>
+            <h1>All Work</h1>
+            <div class="page-meta">
+              <p class="subtitle" id="subtitle"></p>
+              <span aria-hidden="true">·</span>
+              <p class="reference-date" id="reference-date"></p>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <label class="search-field">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7"/>
+                <path d="m16 16 5 5"/>
+              </svg>
+              <span class="sr-only">Search work</span>
+              <input type="search" placeholder="Search work" aria-label="Search work" disabled>
+            </label>
+
+            <button class="theme-toggle" type="button" aria-label="Theme toggle placeholder" disabled>
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="dashboard">
+        <section class="dashboard-section" aria-labelledby="overview-heading">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">Foundation</p>
+              <h2 id="overview-heading">Work Overview</h2>
+            </div>
+            <span class="section-status">Reserved</span>
+          </div>
+          <div class="section-placeholder section-placeholder--overview" aria-label="Work overview content placeholder">
+            <div class="placeholder-card">
+              <span>Overview area</span>
+            </div>
+            <div class="placeholder-card">
+              <span>Overview area</span>
+            </div>
+            <div class="placeholder-card">
+              <span>Overview area</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="dashboard-section" aria-labelledby="attention-heading">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">Priority</p>
+              <h2 id="attention-heading">Needs Attention</h2>
+            </div>
+            <span class="section-status">Reserved</span>
+          </div>
+          <div class="section-placeholder section-placeholder--list" aria-label="Needs attention content placeholder">
+            <span>Priority work will be placed here.</span>
+          </div>
+        </section>
+
+        <section class="dashboard-section" aria-labelledby="blocked-heading">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">Workflow</p>
+              <h2 id="blocked-heading">Blocked Work</h2>
+            </div>
+            <span class="section-status">Reserved</span>
+          </div>
+          <div class="section-placeholder section-placeholder--list" aria-label="Blocked work content placeholder">
+            <span>Blocked work will be placed here.</span>
+          </div>
+        </section>
+
+        <section class="dashboard-section" aria-labelledby="progress-heading">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">Workflow</p>
+              <h2 id="progress-heading">In Progress</h2>
+            </div>
+            <span class="section-status">Reserved</span>
+          </div>
+          <div class="section-placeholder section-placeholder--list" aria-label="In progress content placeholder">
+            <span>Active work will be placed here.</span>
+          </div>
+        </section>
+
+        <section class="dashboard-section dashboard-section--all" aria-labelledby="all-work-heading">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">Complete record</p>
+              <h2 id="all-work-heading">All Work</h2>
+            </div>
+            <span class="section-status">Live data</span>
+          </div>
+
+          <div class="table-shell">
+            <table class="work-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Title</th>
+                  <th>Client</th>
+                  <th>Brand</th>
+                  <th>Type</th>
+                  <th>Status</th>
+                  <th>Priority</th>
+                  <th>Owners</th>
+                  <th>Due</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
 
   <script type="module" src="app.js"></script>
 </body>
