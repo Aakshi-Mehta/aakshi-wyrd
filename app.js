@@ -28,6 +28,42 @@ const ALL_WORK_STATE = {
   sortDirection: "asc",
 };
 
+const THEME_STORAGE_KEY = "wyrd-theme";
+
+function getInitialTheme() {
+  try {
+    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+    if (savedTheme === "light" || savedTheme === "dark") return savedTheme;
+  } catch {
+    // Storage may be unavailable in privacy modes; system preference remains a safe fallback.
+  }
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+function applyTheme(theme) {
+  const isDark = theme === "dark";
+  document.documentElement.dataset.theme = theme;
+  document.documentElement.style.colorScheme = theme;
+  const toggle = document.getElementById("theme-toggle");
+  toggle.setAttribute("aria-pressed", String(isDark));
+  toggle.setAttribute("aria-label", `Switch to ${isDark ? "light" : "dark"} theme`);
+  toggle.title = `Switch to ${isDark ? "light" : "dark"} theme`;
+}
+
+function bindThemeToggle() {
+  const toggle = document.getElementById("theme-toggle");
+  applyTheme(getInitialTheme());
+  toggle.addEventListener("click", () => {
+    const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    applyTheme(nextTheme);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+    } catch {
+      // The theme still changes for this session when storage is unavailable.
+    }
+  });
+}
+
 function isValidIsoDate(value) {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const [year, month, day] = value.split("-").map(Number);
@@ -550,6 +586,7 @@ async function loadJson(url) {
 }
 
 async function main() {
+  bindThemeToggle();
   const [workData, peopleData] = await Promise.all([
     loadJson("data/work-items.json"),
     loadJson("data/people-and-clients.json"),
