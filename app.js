@@ -10,11 +10,22 @@ const STATUS_LABELS = {
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const PRIORITY_RANK = { urgent: 0, high: 1, normal: 2, low: 3 };
+const STATUS_RANK = { todo: 0, in_progress: 1, client_review: 2, blocked: 3, done: 4 };
 const ATTENTION_GROUPS = {
   overdue: { rank: 0, label: "Overdue" },
   blocked: { rank: 1, label: "Blocked" },
   dueToday: { rank: 2, label: "Due today" },
   priority: { rank: 3, label: "High / urgent" },
+};
+const ALL_WORK_STATE = {
+  items: [],
+  peopleByInitials: new Map(),
+  search: "",
+  status: "",
+  priority: "",
+  client: "",
+  sortBy: "due",
+  sortDirection: "asc",
 };
 
 function isValidIsoDate(value) {
@@ -60,8 +71,10 @@ function renderRow(item, today) {
   const priorityClass = PRIORITY_RANK[item.priority] === undefined ? "unknown" : item.priority;
   return `
     <tr class="${done ? "is-done" : ""}">
-      <td class="id" data-label="ID">${escapeHtml(safeText(item.id))}</td>
-      <td class="title" data-label="Title">${escapeHtml(safeText(item.title))}</td>
+      <td class="title" data-label="Job / Title">
+        <span class="job-id">${escapeHtml(safeText(item.id))}</span>
+        ${escapeHtml(safeText(item.title))}
+      </td>
       <td class="client" data-label="Client">${escapeHtml(safeText(item.client))}</td>
       <td class="brand-cell" data-label="Brand">${escapeHtml(safeText(item.brand))}</td>
       <td class="type" data-label="Type">${escapeHtml(safeText(item.type))}</td>
@@ -70,6 +83,160 @@ function renderRow(item, today) {
       <td class="owners" data-label="Owners">${escapeHtml(ownersText(item.owners))}</td>
       <td class="due ${overdue ? "is-overdue" : ""}" data-label="Due">${formatDue(item.due)}</td>
     </tr>`;
+}
+
+function getAllWorkSearchText(item) {
+  const ownerTexts = Array.isArray(item.owners)
+    ? item.owners.flatMap((initials) => {
+      const person = ALL_WORK_STATE.peopleByInitials.get(initials);
+      return [initials, person?.name, person?.role];
+    })
+    : [];
+  return [
+    item.title,
+    item.client,
+    item.brand,
+    item.type,
+    ...ownerTexts,
+  ].map(safeText).join(" ").toLowerCase();
+}
+
+function getAllWorkFilteredItems() {
+  const query = ALL_WORK_STATE.search.trim().toLowerCase();
+  return ALL_WORK_STATE.items.filter((item) => {
+    if (query && !getAllWorkSearchText(item).includes(query)) return false;
+    if (ALL_WORK_STATE.status && item.status !== ALL_WORK_STATE.status) return false;
+    if (ALL_WORK_STATE.priority && item.priority !== ALL_WORK_STATE.priority) return false;
+    if (ALL_WORK_STATE.client && item.client !== ALL_WORK_STATE.client) return false;
+    return true;
+  });
+}
+
+function getAllWorkSortValue(item, sortBy) {
+  if (sortBy === "due") return dueSortValue(item);
+  if (sortBy === "priority") return PRIORITY_RANK[item.priority] ?? 4;
+  if (sortBy === "status") return STATUS_RANK[item.status] ?? 99;
+  if (sortBy === "client") return safeText(item.client).toLowerCase();
+  return safeText(item.title).toLowerCase();
+}
+
+function sortAllWorkItems(items) {
+  const direction = ALL_WORK_STATE.sortDirection === "asc" ? 1 : -1;
+  return [...items].sort((a, b) => {
+    const aValue = getAllWorkSortValue(a, ALL_WORK_STATE.sortBy);
+    const bValue = getAllWorkSortValue(b, ALL_WORK_STATE.sortBy);
+    let comparison;
+    if (typeof aValue === "number" && typeof bValue === "number") {
+      comparison = aValue - bValue;
+    } else {
+      comparison = String(aValue).localeCompare(String(bValue));
+    }
+    if (comparison !== 0) return comparison * direction;
+    return safeText(a.id).localeCompare(safeText(b.id));
+  });
+}
+
+function updateSortButtons() {
+  document.querySelectorAll(".sort-button").forEach((button) => {
+    const isActive = button.dataset.sort === ALL_WORK_STATE.sortBy;
+    const direction = isActive ? ALL_WORK_STATE.sortDirection : "none";
+    const arrow = direction === "asc" ? "↑" : direction === "desc" ? "↓" : "↕";
+    button.classList.toggle("is-active", isActive);
+    button.querySelector("span").textContent = arrow;
+    button.closest("th").setAttribute("aria-sort", isActive
+      ? (direction === "asc" ? "ascending" : "descending")
+      : "none");
+  });
+}
+
+function renderAllWork(today) {
+  const filteredItems = getAllWorkFilteredItems();
+  const sortedItems = sortAllWorkItems(filteredItems);
+  const tableShell = document.querySelector(".table-shell");
+  const emptyState = document.getElementById("work-empty");
+  const countLabel = document.getElementById("all-work-count");
+  countLabel.textContent = `Showing ${sortedItems.length} of ${ALL_WORK_STATE.items.length} jobs`;
+
+  if (sortedItems.length === 0) {
+    tableShell.hidden = true;
+    emptyState.hidden = false;
+  } else {
+    tableShell.hidden = false;
+    emptyState.hidden = true;
+  }
+
+  document.getElementById("rows").innerHTML = sortedItems.map((item) => renderRow(item, today)).join("");
+  updateSortButtons();
+}
+
+function populateAllWorkFilters(items) {
+  const statusOptions = [...new Set(items.map((item) => item.status).filter(Boolean))]
+    .sort((a, b) => (STATUS_RANK[a] ?? 99) - (STATUS_RANK[b] ?? 99));
+  const priorityOptions = [...new Set(items.map((item) => item.priority).filter(Boolean))]
+    .sort((a, b) => (PRIORITY_RANK[a] ?? 99) - (PRIORITY_RANK[b] ?? 99));
+  const clientOptions = [...new Set(items.map((item) => item.client).filter(Boolean))].sort();
+
+  const statusFilter = document.getElementById("status-filter");
+  const priorityFilter = document.getElementById("priority-filter");
+  const clientFilter = document.getElementById("client-filter");
+
+  statusFilter.insertAdjacentHTML("beforeend", statusOptions
+    .map((status) => `<option value="${escapeHtml(status)}">${escapeHtml(statusLabel(status))}</option>`)
+    .join(""));
+  priorityFilter.insertAdjacentHTML("beforeend", priorityOptions
+    .map((priority) => `<option value="${escapeHtml(priority)}">${escapeHtml(safeText(priority))}</option>`)
+    .join(""));
+  clientFilter.insertAdjacentHTML("beforeend", clientOptions
+    .map((client) => `<option value="${escapeHtml(client)}">${escapeHtml(client)}</option>`)
+    .join(""));
+}
+
+function clearAllWorkFilters() {
+  ALL_WORK_STATE.search = "";
+  ALL_WORK_STATE.status = "";
+  ALL_WORK_STATE.priority = "";
+  ALL_WORK_STATE.client = "";
+  ALL_WORK_STATE.sortBy = "due";
+  ALL_WORK_STATE.sortDirection = "asc";
+  document.getElementById("work-search").value = "";
+  document.getElementById("status-filter").value = "";
+  document.getElementById("priority-filter").value = "";
+  document.getElementById("client-filter").value = "";
+  renderAllWork(ALL_WORK_STATE.today);
+}
+
+function bindAllWorkControls(today) {
+  ALL_WORK_STATE.today = today;
+  document.getElementById("work-search").addEventListener("input", (event) => {
+    ALL_WORK_STATE.search = event.target.value;
+    renderAllWork(today);
+  });
+  document.getElementById("status-filter").addEventListener("change", (event) => {
+    ALL_WORK_STATE.status = event.target.value;
+    renderAllWork(today);
+  });
+  document.getElementById("priority-filter").addEventListener("change", (event) => {
+    ALL_WORK_STATE.priority = event.target.value;
+    renderAllWork(today);
+  });
+  document.getElementById("client-filter").addEventListener("change", (event) => {
+    ALL_WORK_STATE.client = event.target.value;
+    renderAllWork(today);
+  });
+  document.querySelectorAll(".sort-button").forEach((button) => {
+    button.addEventListener("click", () => {
+      const sortBy = button.dataset.sort;
+      if (ALL_WORK_STATE.sortBy === sortBy) {
+        ALL_WORK_STATE.sortDirection = ALL_WORK_STATE.sortDirection === "asc" ? "desc" : "asc";
+      } else {
+        ALL_WORK_STATE.sortBy = sortBy;
+        ALL_WORK_STATE.sortDirection = "asc";
+      }
+      renderAllWork(today);
+    });
+  });
+  document.getElementById("clear-filters").addEventListener("click", clearAllWorkFilters);
+  document.getElementById("empty-clear-filters").addEventListener("click", clearAllWorkFilters);
 }
 
 function getAttentionGroup(item, today) {
@@ -225,12 +392,26 @@ function renderWorkflowSection(items, today, status, containerId, countId) {
   }).join("");
 }
 
+async function loadJson(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Unable to load ${url}: ${response.status}`);
+  return response.json();
+}
+
 async function main() {
-  const res = await fetch("data/work-items.json");
-  const { today, items } = await res.json();
+  const [workData, peopleData] = await Promise.all([
+    loadJson("data/work-items.json"),
+    loadJson("data/people-and-clients.json"),
+  ]);
+  const { today, items } = workData;
   const safeItems = Array.isArray(items)
     ? items.filter((item) => item && typeof item === "object")
     : [];
+  const people = Array.isArray(peopleData.people) ? peopleData.people : [];
+  ALL_WORK_STATE.items = safeItems;
+  ALL_WORK_STATE.peopleByInitials = new Map(
+    people.map((person) => [person.initials, person])
+  );
 
   const clients = [...new Set(safeItems.map((item) => item.client).filter(Boolean))];
   document.getElementById("subtitle").textContent = `${safeItems.length} items across ${clients.length} clients`;
@@ -242,7 +423,17 @@ async function main() {
   renderAttentionQueue(safeItems, today);
   renderWorkflowSection(safeItems, today, "blocked", "blocked-list", "blocked-count-label");
   renderWorkflowSection(safeItems, today, "in_progress", "in-progress-list", "in-progress-count-label");
-  document.getElementById("rows").innerHTML = safeItems.map((item) => renderRow(item, today)).join("");
+  populateAllWorkFilters(safeItems);
+  bindAllWorkControls(today);
+  renderAllWork(today);
 }
 
-main();
+main().catch((error) => {
+  console.error(error);
+  document.getElementById("all-work-count").textContent = "Unable to load work";
+  document.querySelector(".table-shell").hidden = true;
+  const emptyState = document.getElementById("work-empty");
+  emptyState.hidden = false;
+  emptyState.querySelector("h3").textContent = "Unable to load work";
+  emptyState.querySelector("p").textContent = "Check the local server and try refreshing.";
+});

@@ -724,6 +724,57 @@ h1 {
   margin-bottom: 0;
 }
 
+.all-work-controls {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.filter-field select {
+  min-width: 154px;
+  height: 38px;
+  padding: 0 var(--space-8) 0 var(--space-3);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 12px;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.clear-filters,
+.work-empty button {
+  height: 38px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.clear-filters:hover,
+.work-empty button:hover {
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+
 .table-shell {
   width: 100%;
   overflow-x: auto;
@@ -749,6 +800,30 @@ h1 {
   text-align: left;
   text-transform: uppercase;
   white-space: nowrap;
+}
+
+.sort-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.sort-button span {
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.sort-button.is-active,
+.sort-button.is-active span {
+  color: var(--ink);
 }
 
 .work-table td {
@@ -777,6 +852,14 @@ h1 {
   white-space: normal;
   color: var(--ink);
   font-weight: 500;
+}
+
+.job-id {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--faint);
+  font: 9px var(--mono);
+  letter-spacing: 0.04em;
 }
 
 .id {
@@ -875,6 +958,34 @@ h1 {
 .due.is-overdue {
   color: var(--overdue);
   font-weight: 500;
+}
+
+.work-empty {
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-8);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  text-align: center;
+}
+
+.work-empty[hidden] {
+  display: none;
+}
+
+.work-empty h3 {
+  margin: 0;
+  font: 400 22px/1.2 var(--serif);
+}
+
+.work-empty p {
+  margin: var(--space-2) 0 var(--space-5);
+  color: var(--muted);
+  font-size: 12px;
 }
 
 @media (max-width: 1100px) {
@@ -999,6 +1110,20 @@ h1 {
 
   .dashboard-section {
     margin-bottom: var(--space-10);
+  }
+
+  .all-work-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filter-field select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .clear-filters {
+    width: 100%;
   }
 
   .overview-grid {
@@ -1129,6 +1254,10 @@ h1 {
 
   .header-actions {
     width: 100%;
+  }
+
+  .all-work-controls {
+    grid-template-columns: 1fr;
   }
 
   .search-field {

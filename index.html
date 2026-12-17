@@ -91,7 +91,7 @@
                 <path d="m16 16 5 5"/>
               </svg>
               <span class="sr-only">Search work</span>
-              <input type="search" placeholder="Search work" aria-label="Search work" disabled>
+              <input type="search" id="work-search" placeholder="Search work" aria-label="Search work">
             </label>
 
             <button class="theme-toggle" type="button" aria-label="Theme toggle placeholder" disabled>
@@ -180,26 +180,52 @@
               <p class="section-kicker">Complete record</p>
               <h2 id="all-work-heading">All Work</h2>
             </div>
-            <span class="section-status">Live data</span>
+            <span class="section-status" id="all-work-count">Loading…</span>
+          </div>
+
+          <div class="all-work-controls">
+            <label class="filter-field">
+              <span>Status</span>
+              <select id="status-filter" aria-label="Filter by status">
+                <option value="">All statuses</option>
+              </select>
+            </label>
+            <label class="filter-field">
+              <span>Priority</span>
+              <select id="priority-filter" aria-label="Filter by priority">
+                <option value="">All priorities</option>
+              </select>
+            </label>
+            <label class="filter-field">
+              <span>Client</span>
+              <select id="client-filter" aria-label="Filter by client">
+                <option value="">All clients</option>
+              </select>
+            </label>
+            <button class="clear-filters" id="clear-filters" type="button">Clear filters</button>
           </div>
 
           <div class="table-shell">
             <table class="work-table">
               <thead>
                 <tr>
-                  <th>ID</th>
-                  <th>Title</th>
-                  <th>Client</th>
+                  <th>Job / Title</th>
+                  <th aria-sort="none"><button class="sort-button" type="button" data-sort="client">Client <span aria-hidden="true">↕</span></button></th>
                   <th>Brand</th>
                   <th>Type</th>
-                  <th>Status</th>
-                  <th>Priority</th>
+                  <th aria-sort="none"><button class="sort-button" type="button" data-sort="status">Status <span aria-hidden="true">↕</span></button></th>
+                  <th aria-sort="none"><button class="sort-button" type="button" data-sort="priority">Priority <span aria-hidden="true">↕</span></button></th>
                   <th>Owners</th>
-                  <th>Due</th>
+                  <th aria-sort="ascending"><button class="sort-button is-active" type="button" data-sort="due">Due <span aria-hidden="true">↑</span></button></th>
                 </tr>
               </thead>
               <tbody id="rows"></tbody>
             </table>
+          </div>
+          <div class="work-empty" id="work-empty" hidden>
+            <h3>No work matches these filters</h3>
+            <p>Try changing your search or clearing the filters.</p>
+            <button type="button" id="empty-clear-filters">Clear filters</button>
           </div>
         </section>
       </div>
