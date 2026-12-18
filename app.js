@@ -331,21 +331,31 @@ function bindNavigation() {
 function renderTeam(people, items) {
   const container = document.getElementById("team-grid");
   const countLabel = document.getElementById("team-count");
-  const team = Array.isArray(people) ? people : [];
+  const team = (Array.isArray(people) ? people : [])
+    .map((person) => ({
+      person,
+      assignedCount: items.filter((item) =>
+        Array.isArray(item.owners) && item.owners.includes(person.initials)
+      ).length,
+    }))
+    .sort((a, b) =>
+      b.assignedCount - a.assignedCount ||
+      safeText(a.person.name).localeCompare(safeText(b.person.name))
+    );
 
   countLabel.textContent = `${team.length} members`;
-  container.innerHTML = team.map((person) => {
-    const assignedCount = items.filter((item) =>
-      Array.isArray(item.owners) && item.owners.includes(person.initials)
-    ).length;
+  container.innerHTML = team.map(({ person, assignedCount }) => {
     return `
       <article class="team-card">
         <div class="team-card-top">
           <span class="team-avatar" aria-hidden="true">${escapeHtml(safeText(person.initials))}</span>
-          <span class="team-count"><strong>${assignedCount}</strong><span>Assigned jobs</span></span>
+          <span class="team-count" aria-label="${assignedCount} assignments; a job can have multiple owners"
+            title="Owner assignments; a job can have multiple owners"><strong>${assignedCount}</strong><span>Assignments</span></span>
         </div>
-        <h3>${escapeHtml(safeText(person.name))}</h3>
-        <p>${escapeHtml(safeText(person.role))}</p>
+        <div class="team-card-info">
+          <h3>${escapeHtml(safeText(person.name))}</h3>
+          <p>${escapeHtml(safeText(person.role))}</p>
+        </div>
       </article>`;
   }).join("");
 }
@@ -356,14 +366,21 @@ function renderClientWorkload(items, today) {
   const clientNames = [...new Set(items.map((item) => item.client).filter(Boolean))].sort();
   const statusKeys = ["done", "in_progress", "todo", "client_review", "blocked"];
   const statusLabels = {
-    done: "Completed",
+    done: "Done",
     in_progress: "In progress",
     todo: "To do",
     client_review: "Client review",
     blocked: "Blocked",
   };
+  const sharedLegend = document.getElementById("client-workload-legend");
 
   countLabel.textContent = `${clientNames.length} clients`;
+  sharedLegend.innerHTML = statusKeys.map((status) => `
+    <li>
+      <span class="legend-dot legend-dot--${status}" aria-hidden="true"></span>
+      <span>${escapeHtml(statusLabels[status])}</span>
+    </li>
+  `).join("");
   container.innerHTML = clientNames.map((client) => {
     const clientItems = items.filter((item) => item.client === client);
     const total = clientItems.length;
@@ -387,23 +404,25 @@ function renderClientWorkload(items, today) {
     const segments = statusKeys.map((status) => {
       const count = statusCounts[status];
       const width = total === 0 ? 0 : (count / total) * 100;
+      const percentage = total === 0 ? 0 : Math.round((count / total) * 100);
+      const tooltip = `${statusLabels[status]}: ${count} of ${total} (${percentage}%)`;
       return count > 0
         ? `<span class="workload-segment workload-segment--${status}" style="width:${width}%"
-          title="${escapeHtml(statusLabels[status])}: ${count}" aria-label="${escapeHtml(statusLabels[status])}: ${count}"></span>`
+          title="${escapeHtml(tooltip)}" data-tooltip="${escapeHtml(tooltip)}"
+          role="img" aria-label="${escapeHtml(tooltip)}"></span>`
         : "";
     }).join("");
-
-    const legend = statusKeys.map((status) => `
-      <li>
-        <span class="legend-dot legend-dot--${status}" aria-hidden="true"></span>
-        <span>${escapeHtml(statusLabels[status])}</span>
-        <strong>${statusCounts[status]}</strong>
-      </li>
-    `).join("");
+    const distributionSummary = statusKeys
+      .filter((status) => statusCounts[status] > 0)
+      .map((status) => {
+        const count = statusCounts[status];
+        const percentage = total === 0 ? 0 : Math.round((count / total) * 100);
+        return `${statusLabels[status]} ${count} (${percentage}%)`;
+      }).join(", ");
 
     return `
       <button class="client-card ${riskClasses}" type="button" data-client="${escapeHtml(client)}"
-        aria-label="Filter All Work by ${escapeHtml(client)}">
+        aria-label="Filter All Work by ${escapeHtml(client)}. ${total} jobs, ${active} active, ${overdue} overdue, ${blocked} blocked, ${completed} completed. Status distribution: ${escapeHtml(distributionSummary)}.">
         <span class="client-card-header">
           <span>
             <span class="client-card-name">${escapeHtml(client)}</span>
@@ -422,10 +441,6 @@ function renderClientWorkload(items, today) {
         </span>
         <span class="workload-label">Status distribution</span>
         <span class="workload-bar" aria-label="Status distribution for ${escapeHtml(client)}">${segments}</span>
-        <span class="workload-legend-heading">Status legend</span>
-        <span class="workload-legend" aria-label="Status legend">
-          ${legend}
-        </span>
       </button>`;
   }).join("");
 

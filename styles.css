@@ -727,11 +727,27 @@ h1 {
   gap: var(--space-4);
 }
 
+.workload-legend-shell {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.workload-legend-shell .workload-legend-heading {
+  margin: 0;
+}
+
 .client-card {
   position: relative;
   display: block;
   width: 100%;
-  padding: var(--space-5);
+  padding: var(--space-4);
   border: 1px solid var(--rule);
   border-radius: var(--radius-lg);
   background: var(--surface);
@@ -766,7 +782,7 @@ h1 {
 
 .client-card-name {
   display: block;
-  font: 400 21px/1.2 var(--serif);
+  font: 400 19px/1.2 var(--serif);
   letter-spacing: -0.01em;
 }
 
@@ -784,7 +800,7 @@ h1 {
 
 .client-card-metrics {
   display: block;
-  margin: var(--space-5) 0;
+  margin: var(--space-4) 0;
 }
 
 .client-card-metrics-heading,
@@ -819,9 +835,8 @@ h1 {
   display: flex;
   width: 100%;
   height: 8px;
-  overflow: hidden;
-  border-radius: 999px;
   background: var(--surface-soft);
+  border-radius: 999px;
 }
 
 .workload-label {
@@ -829,8 +844,44 @@ h1 {
 }
 
 .workload-segment {
+  position: relative;
   display: block;
   height: 100%;
+}
+
+.workload-segment:first-child {
+  border-radius: 999px 0 0 999px;
+}
+
+.workload-segment:last-child {
+  border-radius: 0 999px 999px 0;
+}
+
+.workload-segment::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  width: max-content;
+  max-width: 220px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  background: var(--ink);
+  color: var(--page);
+  font: 500 10px/1.35 var(--sans);
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+.workload-segment:hover::after,
+.workload-segment:focus::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
 }
 
 .workload-segment--done,
@@ -860,30 +911,24 @@ h1 {
 
 .workload-legend {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2) var(--space-4);
+  grid-template-columns: repeat(5, minmax(0, auto));
+  gap: var(--space-3) var(--space-5);
   margin-top: 0;
   padding: 0;
   list-style: none;
 }
 
 .workload-legend-heading {
-  margin-top: var(--space-4);
-  margin-bottom: var(--space-2);
+  margin: 0;
 }
 
 .workload-legend li {
   display: grid;
-  grid-template-columns: 7px 1fr auto;
+  grid-template-columns: 7px auto;
   align-items: center;
   gap: var(--space-2);
   color: var(--muted);
   font-size: 10px;
-}
-
-.workload-legend strong {
-  color: var(--ink-soft);
-  font-weight: 500;
 }
 
 .legend-dot {
@@ -899,10 +944,10 @@ h1 {
 }
 
 .team-card {
-  min-height: 148px;
+  min-height: 112px;
   display: flex;
   flex-direction: column;
-  padding: var(--space-5);
+  padding: var(--space-4);
   border: 1px solid var(--rule);
   border-radius: var(--radius-lg);
   background: var(--surface);
@@ -914,7 +959,7 @@ h1 {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-3);
 }
 
 .team-avatar {
@@ -957,13 +1002,13 @@ h1 {
 
 .team-card h3 {
   margin: 0;
-  font: 400 18px/1.25 var(--serif);
+  font: 400 17px/1.25 var(--serif);
 }
 
 .team-card p {
   margin: var(--space-1) 0 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 10px;
 }
 
 .section-placeholder--list {
@@ -1289,9 +1334,17 @@ h1 {
   .search-field {
     flex: 1;
   }
+
+  .team-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 900px) {
+  .workload-segment::after {
+    display: none;
+  }
+
   .job-row-header {
     display: none;
   }
@@ -1416,6 +1469,11 @@ h1 {
 
   .client-workload-grid {
     grid-template-columns: 1fr;
+  }
+
+  .workload-legend {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
   }
 
   .team-grid {
