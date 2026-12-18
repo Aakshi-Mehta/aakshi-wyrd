@@ -862,8 +862,19 @@ h1 {
   border-radius: 999px 0 0 999px;
 }
 
+.workload-segment:first-child::after {
+  left: 0;
+  transform: translate(0, 4px);
+}
+
 .workload-segment:last-child {
   border-radius: 0 999px 999px 0;
+}
+
+.workload-segment:last-child::after {
+  right: 0;
+  left: auto;
+  transform: translate(0, 4px);
 }
 
 .workload-segment::after {
@@ -891,6 +902,13 @@ h1 {
 .workload-segment:focus::after {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+
+.workload-segment:first-child:hover::after,
+.workload-segment:first-child:focus::after,
+.workload-segment:last-child:hover::after,
+.workload-segment:last-child:focus::after {
+  transform: translate(0, 0);
 }
 
 .workload-segment--done,
@@ -1364,6 +1382,13 @@ h1 {
 
   .search-field {
     flex: 1;
+  }
+
+  .job-row-header,
+  .attention-item,
+  .workflow-item {
+    grid-template-columns: minmax(160px, 1.8fr) minmax(90px, 1fr) 90px 76px 76px 76px;
+    gap: var(--space-3);
   }
 
   .team-grid {

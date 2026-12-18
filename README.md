@@ -1,58 +1,155 @@
-# Frontend assignment: "What do I do first?"
+# Wyrd Work Command Center
+A responsive production operations dashboard that helps managers track jobs, identify bottlenecks and understand workload across clients and team members.
 
-This repo is a working copy of one screen from a production studio's work tracker: **All work**, a list of 50 jobs across 5 clients. Every item has the same visual weight, so the late and blocked work hides among the rest.
+**Live Demo:** [https://aakshi-wyrd.vercel.app/](https://aakshi-wyrd.vercel.app/)
 
-![The starting screen](docs/starting-screen.png)
+**GitHub Repository:** [https://github.com/Aakshi-Mehta/aakshi-wyrd](https://github.com/Aakshi-Mehta/aakshi-wyrd)
 
-All names, clients and brands in this repo are made up.
+---
 
-## Your task
+## Overview
+Managing multiple clients, production jobs, deadlines and team members can make it difficult to identify what needs attention first.
 
-**1. Decide what matters (in your notes).** Write down the 3 questions a person opening this screen at 10 am most wants answered.
+The **Wyrd Work Command Center** reorganises a dataset of 50 jobs across five clients into a single-page dashboard. It gives production managers a clearer view of overdue work, blocked tasks, ongoing jobs, client workload and team assignments.
 
-**2. Redesign the screen so each of those questions can be answered in under 5 seconds.** You may remove, group, hide behind a click, or reorder anything. You may not drop information the person needs.
+The dashboard is designed around quick information discovery, clear visual hierarchy and easy navigation.
 
-**3. Build it here.** Change this page in place: HTML/CSS/JS, or move it to React or any framework you like. It must:
+## Key Features
 
-- work on a laptop screen and a phone screen, in light and dark themes
-- read the real data from `data/` (filters must work on the data, not on a hard-coded mockup)
-- show three states: normal, empty (no data), and overloaded (5x the normal data)
+### 1. Work Overview
 
-**Time:** about 5 hours in total. Take up to 5 days.
+- Summary of overdue jobs, jobs due today and blocked jobs.
+- At-a-glance understanding of the current production workflow.
 
-**AI tools are allowed.** Add a short note on how you used them.
+### 2. Needs Attention
 
-## Run it
+- Highlights jobs requiring attention.
+- Makes overdue and urgent work easier to identify.
+- Displays relevant job, client, status, priority, due date and owner information.
 
-No install needed. From this folder:
+### 3. Blocked Work
 
-```bash
-python3 -m http.server 8000
-# or: npx serve .
+- Provides a focused view of blocked jobs.
+- Makes workflow bottlenecks easier to identify.
+
+### 4. In Progress
+
+- Shows ongoing production work.
+- Helps managers understand which team members own each job.
+
+### 5. Client Workload
+
+- Displays workload across all five clients.
+- Uses horizontal stacked bars to visualise job-status distribution.
+- Shows active, overdue, blocked and completed workload metrics.
+- Makes comparisons between clients easier.
+
+### 6. Team Overview
+
+- Displays team members and their roles.
+- Shows assignment counts to provide an overview of team workload.
+
+### 7. All Work
+
+- Provides access to the complete job dataset.
+- Includes filtering by status, priority and client.
+- Supports sorting and searching for easier job discovery.
+
+### 8. User Experience
+
+- Responsive desktop and mobile layouts.
+- Light and dark themes.
+- Sidebar navigation between dashboard sections.
+- Consistent typography, status indicators and visual hierarchy.
+
+## Technology Stack
+| Technology | Purpose |
+| --- | --- |
+| HTML5 | Page structure |
+| CSS3 | Styling, layouts, responsiveness and themes |
+| JavaScript | Data processing, rendering and interactions |
+| JSON | Job, client and team data |
+| Vercel | Deployment and hosting |
+
+The project uses vanilla HTML, CSS and JavaScript without a frontend framework.
+
+## Project Structure
+Document the actual project structure. It should broadly resemble:
+
+```text
+aakshi-wyrd/
+├── index.html
+├── styles.css
+├── app.js
+├── data/
+│   ├── work-items.json
+│   └── people-and-clients.json
+├── docs/
+│   ├── starting-screen.png
+│   └── design-decisions.md
+├── README.md
+└── .gitignore
 ```
 
-Then open http://localhost:8000. (Opening `index.html` directly won't load the data, because browsers block `fetch` from `file://`.)
+## Running Locally
+The application loads JSON data using JavaScript, so it should be run through a local HTTP server rather than opening index.html directly.
 
-## The data
+### Prerequisites
 
-- `data/work-items.json`: `today` (treat this as the current date) and the 50 `items`. Each has `id`, `title`, `client`, `brand`, `type`, `status` (`todo`, `in_progress`, `client_review`, `blocked`, `done`), `priority` (`low`, `normal`, `high`, `urgent`), `owners` (initials) and `due` (YYYY-MM-DD).
-- `data/people-and-clients.json`: who the initials belong to, and each client's brands.
+- Python 3 installed.
+- A modern web browser.
 
-You may add fields if your design needs them; say which and why.
+### Steps
 
-## How to submit
+1. Clone the repository:
+```bash
+git clone https://github.com/Aakshi-Mehta/aakshi-wyrd.git
+```
 
-1. Click **Use this template** (or fork) to make your own copy, and work there. Please don't open pull requests against this repo.
-2. Commit as you go: we read your commit history to see how the design changed.
-3. Deploy it (Vercel, Netlify or GitHub Pages) and send us:
-   - the link to your repo
-   - the live link
-   - a short note (max 1 page): your 3 questions, and what you removed, grouped and moved, and why.
+2. Start the local server:
+```bash
+python -m http.server 8000
+```
 
-## What we look at
+3. Open the application:
+```text
+http://localhost:8000
+```
 
-- **Clarity and hierarchy:** the 3 questions are answerable at a glance; late work is obvious without reading.
-- **What you cut or grouped, and why:** clear reasons tied to what the person needs.
-- **Built page quality:** the live link works on phone and laptop, with real data and both themes.
-- **States and real data:** empty and overloaded states handled well.
-- **Consistency:** the same spacing, type sizes and colours throughout.
+## Design Approach
+The dashboard was designed around three questions a production manager should be able to answer quickly:
+
+1. What work needs attention first?
+2. Which jobs are blocked and need intervention?
+3. What work is currently in progress, and who owns it?
+The most important operational information is prioritised, while the complete dataset remains accessible through the All Work section.
+
+The Client Workload section uses horizontal stacked bars to make status distribution easier to compare across clients.
+
+For more information about the layout, information hierarchy and design decisions, see [Design Decisions](docs/design-decisions.md).
+
+## Application Architecture
+This is a frontend-only application.
+
+- JavaScript loads the supplied JSON data.
+- Dashboard sections are generated from the loaded data.
+- Navigation moves between sections within the same page.
+- Search, filters and sorting operate on the available job data.
+No separate backend or external API is required for the current implementation.
+
+## AI Tool Usage
+AI tools were used as development assistants during the project for design exploration, implementation support, code refinement and debugging.
+
+Implementation decisions and generated changes were reviewed during development, with the goal of keeping the application aligned with the assignment requirements.
+
+## Deployment
+The application is deployed using Vercel.
+
+**Live website:** [https://aakshi-wyrd.vercel.app/](https://aakshi-wyrd.vercel.app/)
+
+## Author
+**Aakshi Mehta**
+
+GitHub: [https://github.com/Aakshi-Mehta](https://github.com/Aakshi-Mehta)
+
+---
