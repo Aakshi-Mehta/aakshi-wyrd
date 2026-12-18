@@ -17,6 +17,13 @@ const ATTENTION_GROUPS = {
   dueToday: { rank: 2, label: "Due today" },
   priority: { rank: 3, label: "High / urgent" },
 };
+const PAGE_SECTION_LABELS = {
+  "overview-heading": "Overview",
+  "all-work-heading": "All Work",
+  "attention-heading": "Attention Required",
+  "client-workload-heading": "Client Workload",
+  "team-heading": "Team",
+};
 const ALL_WORK_STATE = {
   items: [],
   peopleByInitials: new Map(),
@@ -105,6 +112,7 @@ function renderRow(item, today) {
   const overdue = !done && isValidIsoDate(item.due) && isValidIsoDate(today) && item.due < today;
   const priority = safeText(item.priority);
   const priorityClass = PRIORITY_RANK[item.priority] === undefined ? "unknown" : item.priority;
+  const statusClass = STATUS_RANK[item.status] === undefined ? "unknown" : item.status;
   return `
     <tr class="${done ? "is-done" : ""}" tabindex="-1" data-job-id="${escapeHtml(safeText(item.id))}">
       <td class="title" data-label="Job / Title">
@@ -114,7 +122,7 @@ function renderRow(item, today) {
       <td class="client" data-label="Client">${escapeHtml(safeText(item.client))}</td>
       <td class="brand-cell" data-label="Brand">${escapeHtml(safeText(item.brand))}</td>
       <td class="type" data-label="Type">${escapeHtml(safeText(item.type))}</td>
-      <td data-label="Status"><span class="status ${item.status === "todo" ? "todo" : done ? "done" : ""}">${escapeHtml(statusLabel(item.status))}</span></td>
+      <td data-label="Status"><span class="status ${statusClass}">${escapeHtml(statusLabel(item.status))}</span></td>
       <td data-label="Priority"><span class="priority ${priorityClass}">${escapeHtml(priority)}</span></td>
       <td class="owners" data-label="Owners">${escapeHtml(ownersText(item.owners))}</td>
       <td class="due ${overdue ? "is-overdue" : ""}" data-label="Due">${formatDue(item.due)}</td>
@@ -267,6 +275,12 @@ function setActiveNavigation(targetId) {
       link.removeAttribute("aria-current");
     }
   });
+
+  const sectionLabel = PAGE_SECTION_LABELS[targetId];
+  if (!sectionLabel) return;
+  document.getElementById("breadcrumb-current").textContent = sectionLabel;
+  document.getElementById("page-heading").textContent = sectionLabel;
+  document.title = `${sectionLabel} · Workspace`;
 }
 
 function bindNavigation() {
@@ -556,6 +570,7 @@ function renderAttentionQueue(items, today) {
     const clientBrand = [safeText(item.client), safeText(item.brand)].join(" · ");
     const priority = safeText(item.priority);
     const priorityClass = PRIORITY_RANK[item.priority] === undefined ? "unknown" : item.priority;
+    const statusClass = STATUS_RANK[item.status] === undefined ? "unknown" : item.status;
     const attentionLabel = priorityGroup
       ? item.priority === "urgent" ? "Urgent" : "High priority"
       : ATTENTION_GROUPS[group].label;
@@ -568,7 +583,7 @@ function renderAttentionQueue(items, today) {
           <p>${escapeHtml(clientBrand)}</p>
         </div>
         <div class="attention-item-meta">
-          <span class="status ${item.status === "todo" ? "todo" : ""}">${escapeHtml(statusLabel(item.status))}</span>
+          <span class="status ${statusClass}">${escapeHtml(statusLabel(item.status))}</span>
           <span class="priority ${priorityClass}">${escapeHtml(priority)}</span>
           <span class="attention-due ${overdue ? "is-overdue" : ""}">${escapeHtml(formatDue(item.due))}</span>
           <span class="attention-owners">${escapeHtml(ownersText(item.owners))}</span>
@@ -602,11 +617,11 @@ function renderWorkflowSection(items, today, status, containerId, countId) {
         <div class="workflow-item-main">
           <div class="workflow-item-heading">
             <h3>${escapeHtml(safeText(item.title))}</h3>
-            ${status === "blocked" ? '<span class="workflow-status">Blocked</span>' : ""}
           </div>
           <p>${escapeHtml(clientBrand)}</p>
         </div>
         <div class="workflow-item-meta">
+          <span class="status ${status}">${escapeHtml(statusLabel(status))}</span>
           <span class="priority ${priorityClass}">${escapeHtml(priority)}</span>
           <span class="workflow-due ${overdue ? "is-overdue" : ""}">${escapeHtml(formatDue(item.due))}</span>
           <span class="workflow-owners">${escapeHtml(ownersText(item.owners))}</span>

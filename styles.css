@@ -727,28 +727,13 @@ h1 {
   font-size: 11px;
 }
 
-.workflow-status {
-  display: inline-flex;
-  align-items: center;
-  min-height: 20px;
-  padding: 0 var(--space-2);
-  border: 1px solid color-mix(in srgb, var(--overdue) 35%, var(--rule));
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--overdue) 8%, var(--surface));
-  color: var(--overdue);
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
 .workflow-item-meta {
   display: grid;
-  grid-template-columns: repeat(3, auto);
+  grid-template-columns: repeat(4, auto);
   align-items: center;
   justify-content: end;
   gap: var(--space-5);
-  min-width: 260px;
+  min-width: 330px;
   text-align: right;
 }
 
@@ -1078,6 +1063,15 @@ h1 {
   white-space: nowrap;
 }
 
+.work-table th:last-child {
+  text-align: right;
+}
+
+.work-table th:last-child .sort-button {
+  width: 100%;
+  justify-content: flex-end;
+}
+
 .sort-button {
   display: inline-flex;
   align-items: center;
@@ -1127,7 +1121,9 @@ h1 {
   max-width: 300px;
   white-space: normal;
   color: var(--ink);
+  font-size: 13px;
   font-weight: 500;
+  line-height: 1.35;
 }
 
 .job-id {
@@ -1148,15 +1144,26 @@ h1 {
   text-decoration: line-through;
 }
 
-.status {
+.status,
+.priority {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-height: 20px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  font-style: normal;
+  text-transform: uppercase;
+}
+
+.status {
   gap: 6px;
   color: var(--accent);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .status::before {
@@ -1192,30 +1199,28 @@ h1 {
   transform: none;
 }
 
+.status.blocked {
+  color: var(--overdue);
+}
+
+.status.client_review {
+  color: #8d7c9d;
+}
+
 .priority {
   color: var(--ink-soft);
 }
 
 .priority.low {
   color: var(--faint);
-  font-family: var(--serif);
-  font-size: 14px;
-  font-style: italic;
 }
 
 .priority.high {
   color: var(--ink);
-  font-family: var(--serif);
-  font-size: 14px;
-  font-style: italic;
 }
 
 .priority.urgent {
   color: var(--overdue);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .owners {
@@ -1444,7 +1449,7 @@ h1 {
   }
 
   .workflow-item-meta {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     justify-content: start;
     min-width: 0;
     text-align: left;
