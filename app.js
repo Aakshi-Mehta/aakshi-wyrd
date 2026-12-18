@@ -115,17 +115,17 @@ function renderRow(item, today) {
   const statusClass = STATUS_RANK[item.status] === undefined ? "unknown" : item.status;
   return `
     <tr class="${done ? "is-done" : ""}" tabindex="-1" data-job-id="${escapeHtml(safeText(item.id))}">
-      <td class="title" data-label="Job / Title">
+      <td class="title" data-label="JOB">
         <span class="job-id">${escapeHtml(safeText(item.id))}</span>
         ${escapeHtml(safeText(item.title))}
       </td>
-      <td class="client" data-label="Client">${escapeHtml(safeText(item.client))}</td>
-      <td class="brand-cell" data-label="Brand">${escapeHtml(safeText(item.brand))}</td>
-      <td class="type" data-label="Type">${escapeHtml(safeText(item.type))}</td>
-      <td data-label="Status"><span class="status ${statusClass}">${escapeHtml(statusLabel(item.status))}</span></td>
-      <td data-label="Priority"><span class="priority ${priorityClass}">${escapeHtml(priority)}</span></td>
-      <td class="owners" data-label="Owners">${escapeHtml(ownersText(item.owners))}</td>
-      <td class="due ${overdue ? "is-overdue" : ""}" data-label="Due">${formatDue(item.due)}</td>
+      <td class="client" data-label="CLIENT">${escapeHtml(safeText(item.client))}</td>
+      <td class="brand-cell" data-label="BRAND">${escapeHtml(safeText(item.brand))}</td>
+      <td class="type" data-label="TYPE">${escapeHtml(safeText(item.type))}</td>
+      <td data-label="STATUS"><span class="status ${statusClass}">${escapeHtml(statusLabel(item.status))}</span></td>
+      <td data-label="PRIORITY"><span class="priority ${priorityClass}">${escapeHtml(priority)}</span></td>
+      <td class="owners" data-label="OWNER">${escapeHtml(ownersText(item.owners))}</td>
+      <td class="due ${overdue ? "is-overdue" : ""}" data-label="DUE DATE">${formatDue(item.due)}</td>
     </tr>`;
 }
 
@@ -342,7 +342,7 @@ function renderTeam(people, items) {
       <article class="team-card">
         <div class="team-card-top">
           <span class="team-avatar" aria-hidden="true">${escapeHtml(safeText(person.initials))}</span>
-          <span class="team-count"><strong>${assignedCount}</strong> assigned jobs</span>
+          <span class="team-count"><strong>${assignedCount}</strong><span>Assigned jobs</span></span>
         </div>
         <h3>${escapeHtml(safeText(person.name))}</h3>
         <p>${escapeHtml(safeText(person.role))}</p>
@@ -412,12 +412,17 @@ function renderClientWorkload(items, today) {
           <span class="client-card-arrow" aria-hidden="true">→</span>
         </span>
         <span class="client-card-metrics">
-          <span><strong>${active}</strong> active</span>
-          <span><strong>${overdue}</strong> overdue</span>
-          <span><strong>${blocked}</strong> blocked</span>
-          <span><strong>${completed}</strong> completed</span>
+          <span class="client-card-metrics-heading">Workload</span>
+          <span class="client-card-metrics-grid">
+            <span><strong>${active}</strong> active</span>
+            <span><strong>${overdue}</strong> overdue</span>
+            <span><strong>${blocked}</strong> blocked</span>
+            <span><strong>${completed}</strong> completed</span>
+          </span>
         </span>
+        <span class="workload-label">Status distribution</span>
         <span class="workload-bar" aria-label="Status distribution for ${escapeHtml(client)}">${segments}</span>
+        <span class="workload-legend-heading">Status legend</span>
         <span class="workload-legend" aria-label="Status legend">
           ${legend}
         </span>
@@ -547,6 +552,18 @@ function renderOverview(items, today) {
   document.getElementById("blocked-count").textContent = blockedCount;
 }
 
+function renderJobRowHeader() {
+  return `
+    <div class="job-row-header" aria-hidden="true">
+      <span>Job</span>
+      <span>Client</span>
+      <span>Status</span>
+      <span>Priority</span>
+      <span>Due Date</span>
+      <span>Owner</span>
+    </div>`;
+}
+
 function renderAttentionQueue(items, today) {
   const queue = buildAttentionQueue(items, today);
   const container = document.getElementById("attention-list");
@@ -556,7 +573,7 @@ function renderAttentionQueue(items, today) {
     return;
   }
 
-  container.innerHTML = queue.map(({ item, group }) => {
+  container.innerHTML = renderJobRowHeader() + queue.map(({ item, group }) => {
     const overdue = group === "overdue";
     const urgent = item.priority === "urgent";
     const priorityGroup = group === "priority";
@@ -567,7 +584,6 @@ function renderAttentionQueue(items, today) {
       group === "blocked" ? "attention-item--blocked" : "",
       priorityGroup ? "attention-item--priority" : "",
     ].filter(Boolean).join(" ");
-    const clientBrand = [safeText(item.client), safeText(item.brand)].join(" · ");
     const priority = safeText(item.priority);
     const priorityClass = PRIORITY_RANK[item.priority] === undefined ? "unknown" : item.priority;
     const statusClass = STATUS_RANK[item.status] === undefined ? "unknown" : item.status;
@@ -577,15 +593,29 @@ function renderAttentionQueue(items, today) {
 
     return `
       <article class="${classNames}" data-job-id="${escapeHtml(safeText(item.id))}">
-        <div class="attention-item-main">
+        <div class="job-row-job">
           <span class="attention-group">${escapeHtml(attentionLabel)}</span>
           <h3>${escapeHtml(safeText(item.title))}</h3>
-          <p>${escapeHtml(clientBrand)}</p>
         </div>
-        <div class="attention-item-meta">
+        <div class="job-row-client">
+          <span class="job-row-label">CLIENT</span>
+          <span>${escapeHtml(safeText(item.client))}</span>
+          <small>${escapeHtml(safeText(item.brand))}</small>
+        </div>
+        <div class="job-row-status">
+          <span class="job-row-label">STATUS</span>
           <span class="status ${statusClass}">${escapeHtml(statusLabel(item.status))}</span>
+        </div>
+        <div class="job-row-priority">
+          <span class="job-row-label">PRIORITY</span>
           <span class="priority ${priorityClass}">${escapeHtml(priority)}</span>
+        </div>
+        <div class="job-row-due">
+          <span class="job-row-label">DUE DATE</span>
           <span class="attention-due ${overdue ? "is-overdue" : ""}">${escapeHtml(formatDue(item.due))}</span>
+        </div>
+        <div class="job-row-owner">
+          <span class="job-row-label">OWNER</span>
           <span class="attention-owners">${escapeHtml(ownersText(item.owners))}</span>
         </div>
       </article>`;
@@ -606,24 +636,34 @@ function renderWorkflowSection(items, today, status, containerId, countId) {
     return;
   }
 
-  container.innerHTML = matchingItems.map((item) => {
+  container.innerHTML = renderJobRowHeader() + matchingItems.map((item) => {
     const overdue = isValidIsoDate(item.due) && isValidIsoDate(today) && item.due < today;
     const priority = safeText(item.priority);
     const priorityClass = PRIORITY_RANK[item.priority] === undefined ? "unknown" : item.priority;
-    const clientBrand = [safeText(item.client), safeText(item.brand)].join(" · ");
-
     return `
       <article class="workflow-item ${overdue ? "workflow-item--overdue" : ""}" data-job-id="${escapeHtml(safeText(item.id))}">
-        <div class="workflow-item-main">
-          <div class="workflow-item-heading">
-            <h3>${escapeHtml(safeText(item.title))}</h3>
-          </div>
-          <p>${escapeHtml(clientBrand)}</p>
+        <div class="job-row-job">
+          <h3>${escapeHtml(safeText(item.title))}</h3>
         </div>
-        <div class="workflow-item-meta">
+        <div class="job-row-client">
+          <span class="job-row-label">CLIENT</span>
+          <span>${escapeHtml(safeText(item.client))}</span>
+          <small>${escapeHtml(safeText(item.brand))}</small>
+        </div>
+        <div class="job-row-status">
+          <span class="job-row-label">STATUS</span>
           <span class="status ${status}">${escapeHtml(statusLabel(status))}</span>
+        </div>
+        <div class="job-row-priority">
+          <span class="job-row-label">PRIORITY</span>
           <span class="priority ${priorityClass}">${escapeHtml(priority)}</span>
+        </div>
+        <div class="job-row-due">
+          <span class="job-row-label">DUE DATE</span>
           <span class="workflow-due ${overdue ? "is-overdue" : ""}">${escapeHtml(formatDue(item.due))}</span>
+        </div>
+        <div class="job-row-owner">
+          <span class="job-row-label">OWNER</span>
           <span class="workflow-owners">${escapeHtml(ownersText(item.owners))}</span>
         </div>
       </article>`;
