@@ -723,8 +723,17 @@ h1 {
 
 .client-workload-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: var(--space-4);
+}
+
+.client-card {
+  grid-column: span 2;
+}
+
+.client-card:nth-child(4):nth-last-child(2),
+.client-card:nth-child(5):last-child {
+  grid-column: span 3;
 }
 
 .workload-legend-shell {
@@ -920,6 +929,13 @@ h1 {
 
 .workload-legend-heading {
   margin: 0;
+}
+
+.workload-note {
+  margin: var(--space-3) 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
 }
 
 .workload-legend li {
@@ -1197,6 +1213,21 @@ h1 {
   text-transform: uppercase;
 }
 
+.work-table td .status,
+.work-table td .priority {
+  align-self: flex-start;
+  justify-content: flex-start;
+}
+
+.work-table td .status,
+.work-table td .priority,
+.job-row-status .status,
+.job-row-priority .priority {
+  align-self: flex-start;
+  justify-content: flex-start;
+  padding-left: 0;
+}
+
 .status {
   gap: 6px;
   color: var(--accent);
@@ -1337,6 +1368,16 @@ h1 {
 
   .team-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .client-workload-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .client-card,
+  .client-card:nth-child(4):nth-last-child(2),
+  .client-card:nth-child(5):last-child {
+    grid-column: auto;
   }
 }
 
@@ -1612,7 +1653,7 @@ h1 {
   }
 
   .work-table tr {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .attention-item,
@@ -1633,8 +1674,9 @@ h1 {
   .work-table td.client,
   .work-table td.brand-cell,
   .work-table td.type,
-  .work-table td.owners {
-    grid-column: auto;
+  .work-table td.owners,
+  .work-table td.due {
+    grid-column: 1 / -1;
   }
 
   .work-table tr td:nth-last-child(2) {
